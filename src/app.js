@@ -17,13 +17,17 @@ import contactRoutes from './routes/contact.routes.js';
 import quizRoutes from './routes/quiz.routes.js';
 import { errorHandler, notFound } from './middlewares/errorHandler.js';
 import { env } from './config/env.js';
+import paymentWebhooks from './routes/payment-webhooks.routes.js';
+import paymentRoutes from './routes/payments.routes.js';
 
 const app = express();
 app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({ origin: env.APP_ORIGIN === '*' ? true : env.APP_ORIGIN }));
-app.use(express.json({ limit: '1mb' }));
 app.use(pinoHttp());
+// Webhook signatures MUST be checked over untouched raw bytes, before express.json.
+app.use('/api/payments', express.raw({ type: 'application/json', limit: '256kb' }), paymentWebhooks);
+app.use(express.json({ limit: '1mb' }));
 app.use('/api/cms/v1', cmsRoutes);
 app.use('/api/v1/health', healthRoutes);
 app.use('/api/v1/auth', authRoutes);
@@ -37,6 +41,7 @@ app.use('/api/v1',engagementRoutes);
 app.use('/api/v1/sadhana',sadhanaRoutes);
 app.use('/api/v1/contact', contactRoutes);
 app.use('/api/v1/quiz', quizRoutes);
+app.use('/api/v1/payments', paymentRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

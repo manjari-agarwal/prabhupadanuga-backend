@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prabhupadaanuga - Razorpay Test</title>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #fff8ef;
+            text-align: center;
+            padding: 50px;
+        }
+        button {
+            background: #8b4513;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        pre {
+            background: #ffffff;
+            padding: 20px;
+            text-align: left;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Prabhupadaanuga</h2>
+    <h3>Razorpay Donation Testing</h3>
+    <p>Amount: INR 1.00</p>
+    <p>Live mode: Actual payment</p>
+
+    <button onclick="makePayment()">
+        Donate ₹1
+    </button>
+
+    <h3>Verify API Payload</h3>
+    <pre id="result">Awaiting payment...</pre>
+
+    <script>
+        function makePayment() {
+
+            const donationId =
+                "6b09221259b0774436812d90";
+
+            const options = {
+                key: "rzp_live_Sx6EquDPpOYrKB",
+                amount: 100,
+                currency: "INR",
+                name: "Prabhupadaanuga",
+                description: "Donation",
+                order_id: "order_U56Eek5uid0Rs4",
+
+                handler: function (response) {
+
+                    const verifyPayload = {
+                        donationId: donationId,
+                        razorpay_order_id:
+                            response.razorpay_order_id,
+                        razorpay_payment_id:
+                            response.razorpay_payment_id,
+                        razorpay_signature:
+                            response.razorpay_signature
+                    };
+
+                    document.getElementById("result")
+                        .textContent =
+                        JSON.stringify(verifyPayload, null, 4);
+
+                    console.log(verifyPayload);
+                },
+
+                modal: {
+                    ondismiss: function () {
+                        document.getElementById("result")
+                            .textContent = "Checkout closed";
+                    }
+                },
+
+                theme: {
+                    color: "#8b4513"
+                }
+            };
+
+            const razorpay = new Razorpay(options);
+
+            razorpay.on("payment.failed", function (response) {
+                document.getElementById("result")
+                    .textContent =
+                    JSON.stringify(response.error, null, 4);
+            });
+
+            razorpay.open();
+        }
+    </script>
+
+</body>
+</html>

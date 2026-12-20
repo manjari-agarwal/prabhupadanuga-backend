@@ -4,6 +4,7 @@ import HubLike from '../models/HubLike.js';
 import HubComment from '../models/HubComment.js';
 import { env } from '../config/env.js';
 import { success } from '../utils/apiResponse.js';
+import { withHubAuthor } from '../utils/hubPost.js';
 
 const publishedStatus = () => env.NODE_ENV === 'production' ? 'pending' : 'published';
 const publicAuthor = { name: 1, initiationName: 1, profileImage: 1, registrationId: 1 };
@@ -14,7 +15,7 @@ function assertObjectId(value, label = 'Record') {
 }
 
 function serializePost(post, isLiked = false) {
-  const value = post.toObject ? post.toObject() : post;
+  const value = withHubAuthor(post);
   const { _id, ...data } = value;
   return { id: _id, ...data, isLiked };
 }

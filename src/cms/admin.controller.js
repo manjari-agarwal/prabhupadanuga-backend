@@ -6,6 +6,7 @@ import Sankalp from '../models/Sankalp.js';
 import ContactMessage from '../models/ContactMessage.js';
 import VolunteerRequest from '../models/VolunteerRequest.js';
 import CmsAuditLog from '../models/CmsAuditLog.js';
+import { withHubAuthor } from '../utils/hubPost.js';
 const good=(res,data,message='Success')=>res.json({success:true,statusCode:200,message,data});
 const bad=(res,statusCode,message)=>res.status(statusCode).json({success:false,statusCode,message,data:null});
 function pagination(req){const page=Math.max(1,Math.min(100000,Number(req.query.page)||1));const limit=Math.max(1,Math.min(100,Number(req.query.limit)||20));return {page,limit};}
@@ -34,7 +35,7 @@ export async function moderationList(req,res){
  if(type&&!['tribute','story'].includes(type))return bad(res,422,'Invalid type');
  const filter={status,deletedAt:null,...(type?{type}:{})};
  const [items,total]=await Promise.all([HubPost.find(filter).sort({createdAt:-1}).skip((page-1)*limit).limit(limit).populate('author','name email registrationId'),HubPost.countDocuments(filter)]);
- return good(res,{items,pagination:{page,limit,total,totalPages:Math.ceil(total/limit)}});
+ return good(res,{items:items.map(withHubAuthor),pagination:{page,limit,total,totalPages:Math.ceil(total/limit)}});
 }
 export async function moderate(req,res){
  if(!mongoose.isValidObjectId(req.params.id))return bad(res,404,'Post not found');

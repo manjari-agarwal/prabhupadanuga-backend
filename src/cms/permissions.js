@@ -1,4 +1,4 @@
-export const CMS_MODULES=Object.freeze(['dashboard','analytics','moderation','calendar','sankalpa','contact','volunteer','kirtan','quiz','sadhana','users','quotes','cms_users','audit']);
+export const CMS_MODULES=Object.freeze(['dashboard','analytics','donations','moderation','calendar','sankalpa','contact','volunteer','kirtan','quiz','sadhana','users','quotes','cms_users','audit']);
 export const CMS_ACTIONS=Object.freeze(['view','create','edit','approve','delete','export','manage']);
 export function hasCmsPermission(admin,module,action){
  if(!CMS_MODULES.includes(module)||!CMS_ACTIONS.includes(action))return false;

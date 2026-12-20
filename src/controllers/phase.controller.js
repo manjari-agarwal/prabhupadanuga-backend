@@ -4,6 +4,7 @@ import VolunteerRequest from '../models/VolunteerRequest.js';
 import HubPost from '../models/HubPost.js';
 import User from '../models/User.js';
 import { success } from '../utils/apiResponse.js';
+import { withHubAuthor } from '../utils/hubPost.js';
 import { env } from '../config/env.js';
 import { homeSummary } from '../services/sadhana.service.js';
 
@@ -22,7 +23,7 @@ export async function home(req, res) {
     dailyDashboard(now, timezone, req.user),
     homeSummary(req.user)
   ]);
-  return success(res, { user: { id: req.user.id, name: req.user.name, profileImage: req.user.profileImage || null }, journey: { sankalp: { enabled: false, donateNowUrl: env.DONATE_NOW_URL }, tributes: { videoCount: counts.find(x=>x._id==='tribute')?.count || 0, storyCount: counts.find(x=>x._id==='story')?.count || 0 }, sadhana }, quote: daily.quote, timezone: daily.timezone, localDate: daily.localDate, countdown: daily.countdown, quiz: daily.quiz, featuredTributes: featured, certificate: { available: true }, community: { registrationCount }, liveKirtan: daily.liveKirtan });
+  return success(res, { user: { id: req.user.id, name: req.user.name, profileImage: req.user.profileImage || null }, journey: { sankalp: { enabled: false, donateNowUrl: env.DONATE_NOW_URL }, tributes: { videoCount: counts.find(x=>x._id==='tribute')?.count || 0, storyCount: counts.find(x=>x._id==='story')?.count || 0 }, sadhana }, quote: daily.quote, timezone: daily.timezone, localDate: daily.localDate, countdown: daily.countdown, quiz: daily.quiz, featuredTributes: featured.map(withHubAuthor), certificate: { available: true }, community: { registrationCount }, liveKirtan: daily.liveKirtan });
 }
 export async function recordDonateClick(req, res) {
   const { eventId, source } = req.body;
